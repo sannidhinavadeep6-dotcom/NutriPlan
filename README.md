@@ -65,15 +65,6 @@ npm run cap:ios         # Open in Xcode (macOS)
 
 > See [MOBILE_GUIDE.md](MOBILE_GUIDE.md) for full instructions on running in Android Studio, Xcode, mobile emulators, and local Wi-Fi backend connection.
 
-## 🔑 Default accounts (first run only)
-
-| Role | Email | Password |
-|---|---|---|
-| **Admin** | `admin@nutriplan.app` | `Admin@123` |
-| **User (demo data)** | `demo@nutriplan.app` | `Demo@123` |
-
-> ⚠️ Change the admin password immediately in a real deployment (an admin can reset passwords from the Admin Portal).
-
 ## 🔐 How access control works
 
 1. A visitor opens the app → **login page** (no app access without an account).
