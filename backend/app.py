@@ -239,20 +239,7 @@ def bad(msg, code=400):
     return jsonify({"error": msg}), code
 
 
-def is_valid_email(email):
-    if len(email) > 254 or email.count("@") != 1:
-        return False
-    local, domain = email.rsplit("@", 1)
-    if not local or not domain or len(local) > 64:
-        return False
-    if any(char.isspace() for char in email):
-        return False
-    if ".." in local or local.startswith(".") or local.endswith("."):
-        return False
-    if "." not in domain or domain.startswith(".") or domain.endswith("."):
-        return False
-    return all(label and not label.startswith("-") and not label.endswith("-")
-               for label in domain.split("."))
+EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
 def goals_of(user):
@@ -377,7 +364,7 @@ def auth_register():
     password = str(data.get("password") or "")
     if len(name) < 2:
         return bad("Please enter your full name")
-    if not is_valid_email(email):
+    if not EMAIL_RE.match(email):
         return bad("Please enter a valid email address")
     if len(password) < 6:
         return bad("Password must be at least 6 characters")
@@ -1418,7 +1405,7 @@ def admin_create_user(admin):
     email = str(data.get("email") or "").strip().lower()
     password = str(data.get("password") or "")
     role = data.get("role") if data.get("role") in ("admin", "user") else "user"
-    if len(name) < 2 or not is_valid_email(email):
+    if len(name) < 2 or not EMAIL_RE.match(email):
         return bad("Valid name and email are required")
     if len(password) < 6:
         return bad("Password must be at least 6 characters")
@@ -1532,10 +1519,7 @@ def server_error(e):
 def spa(path):
     if path.startswith("api/"):
         return jsonify({"error": "Not found"}), 404
-    static_root = os.path.realpath(STATIC_DIR)
-    full = os.path.realpath(os.path.join(static_root, path))
-    if os.path.commonpath([static_root, full]) != static_root:
-        return jsonify({"error": "Not found"}), 404
+    full = os.path.join(STATIC_DIR, path)
     if path and os.path.isfile(full):
         return send_from_directory(STATIC_DIR, path)
     return _spa_index()
