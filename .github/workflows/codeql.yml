@@ -11,7 +11,7 @@ on:
 
 jobs:
   analyze:
-    name: Analyze (swift)
+    name: "Analyze (swift)"
     runs-on: macos-latest
     permissions:
       security-events: write
@@ -23,13 +23,13 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Initialize CodeQL
-        uses: github/codeql-action/init@v3
+        uses: github/codeql-action/init@v4
         with:
           languages: swift
           build-mode: manual
 
-      - name: Build Swift package
+      - name: Build Swift project
         run: swift build
 
       - name: Perform CodeQL analysis
-        uses: github/codeql-action/analyze@v3
+        uses: github/codeql-action/analyze@v4
