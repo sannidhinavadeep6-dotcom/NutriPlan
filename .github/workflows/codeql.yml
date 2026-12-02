@@ -12,7 +12,7 @@ on:
 jobs:
   analyze:
     name: Analyze (swift)
-    runs-on: ubuntu-latest
+    runs-on: macos-latest
     permissions:
       security-events: write
       packages: read
