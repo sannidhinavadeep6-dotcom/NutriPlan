@@ -83,15 +83,18 @@ def parse_ing_line(line):
         return None
 
     note = ""
-    def _paren(m):
-        nonlocal note
-        note = m.group(1).strip()
-        return "  "
-
-    s = re.sub(r"\(([^)]*)\)", _paren, s)
+    while True:
+        open_at = s.find("(")
+        if open_at == -1:
+            break
+        close_at = s.find(")", open_at + 1)
+        if close_at == -1:
+            break
+        note = s[open_at + 1:close_at].strip()
+        s = s[:open_at] + "  " + s[close_at + 1:]
     s = re.sub(r"\s+", " ", s.lower()).strip()
     s = re.sub(r"\bto taste\b", " ", s)
-    s = re.sub(r"[.,;]+$", "", s).strip()
+    s = s.rstrip(".,;").strip()
     if not s:
         return None
 
@@ -112,7 +115,7 @@ def parse_ing_line(line):
         name = ""
 
     words = [w for w in name.split(" ") if w and w not in STRIP_WORDS]
-    name = re.sub(r"[.,;:]+$", "", " ".join(words)).strip()
+    name = " ".join(words).rstrip(".,;:").strip()
 
     if not name and note:
         name = note.lower()
